@@ -5,7 +5,6 @@ let
   name = "byron-proxy";
   stateDir = "/var/lib/byron-proxy";
 
-  byronProxyScripts = (import ../.. {}).byronProxyScripts;
 in {
   options.services.byron-proxy = {
     enable = mkEnableOption name;
@@ -13,11 +12,11 @@ in {
       type = types.enum [ "mainnet" "staging" "testnet" ];
       default = "mainnet";
     };
-    serverPort = mkOption {
+    proxyPort = mkOption {
       type = types.int;
       default = 7777;
     };
-    serverHost = mkOption {
+    proxyHost = mkOption {
       type = types.string;
       default = "127.0.0.1";
     };
@@ -35,14 +34,20 @@ in {
     };
 
     networking.firewall = {
-      allowedTCPPorts = lib.optional (cfg.serverHost != "127.0.0.1") cfg.serverPort;
+      allowedTCPPorts = lib.optional (cfg.proxyHost != "127.0.0.1") cfg.proxyPort;
     };
 
     systemd.services.byron-proxy = {
       description   = "byron proxy service";
       after         = [ "network.target" ];
       wantedBy = [ "multi-user.target" ];
-      script = ''${byronProxyScripts.${cfg.environment}}'';
+      script = let
+        customConfig = {
+          proxyHost = cfg.proxyHost;
+          proxyPort = cfg.proxyPort;
+        };
+        byronScripts = (import ../.. { inherit customConfig; }).scripts.byron;
+      in ''${byronScripts.proxy.${cfg.environment}}'';
       serviceConfig = {
         User = "byron-proxy";
         Group = "byron-proxy";
