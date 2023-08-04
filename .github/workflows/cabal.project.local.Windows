@@ -1,43 +1,43 @@
 max-backjumps: 5000
 reorder-goals: True
-ignore-project: False
 tests: True
 benchmarks: True
 
-program-options
-  ghc-options: -Werror
+-- IPv6 and nothunks tests are DISABLED on Windows
 
-package Win32-network
-  ghc-options: -Werror
-  flags: +demo
+package strict-checked-vars
+  flags: -checktvarinvariants -checkmvarinvariants
 
 package ntp-client
   flags: +demo
 
-package io-sim
-  ghc-options: -Werror
-  flags: +asserts
-
-package io-classes
-  flags: +checktvarinvariant
-
-package typed-protocols
-  ghc-options: -Werror
-
-package typed-protocols-examples
-  ghc-options: -Werror
-
 package network-mux
-  flags: +ipv6 +asserts
+  flags: -ipv6
+  ghc-options: -fno-ignore-asserts -Werror
+
+package ouroboros-network-api
+  flags: +asserts
+  ghc-options: -fno-ignore-asserts -Werror
+
+package ouroboros-network-mock
+  ghc-options: -fno-ignore-asserts -Werror
+
+package ouroboros-network-testing
+  ghc-options: -fno-ignore-asserts -Werror
+
+package ouroboros-network-framework
+  flags: -ipv6
+  ghc-options: -fno-ignore-asserts -Werror
+
+package ouroboros-network-protocols
+  flags: +cddl
+  ghc-options: -fno-ignore-asserts -Werror
 
 package ouroboros-network
-  flags: +ipv6 +cddl +asserts
+  ghc-options: -fno-ignore-asserts -Werror
 
-package HsOpenSSL
-  extra-include-dirs: D:/a/_temp/msys64/mingw64/include
-  extra-lib-dirs: D:/a/_temp/msys64/mingw64/lib
-  flags: +use-pkg-config
+package cardano-ping
+  ghc-options: -fno-ignore-asserts -Werror
 
-package basement
-  extra-include-dirs: D:/a/_temp/msys64/mingw64/include
-  extra-lib-dirs: D:/a/_temp/msys64/mingw64/lib
+package cardano-client
+  ghc-options: -fno-ignore-asserts -Werror
